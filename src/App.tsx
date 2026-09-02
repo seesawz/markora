@@ -17,6 +17,7 @@ import { getSelectedDomText, getSelectedText, getTextInputPasteTarget, insertTex
 import { useAiStore } from "./store/aiStore";
 import { useWorkspaceStore, type WorkspaceFile } from "./store/workspaceStore";
 import { forgetSpot, rememberSpot } from "./lib/cursorMemory";
+import { cancelAutoSave, registerAutoSaver, saveNowIfEnabled } from "./lib/autoSave";
 import { handleWindowDragMouseDown } from "./lib/windowDrag";
 import { showErrorToast } from "./lib/toast";
 import { AiCommandModal, type AiCommandStatus } from "./components/AiCommandModal";
@@ -303,6 +304,7 @@ async function confirmDiscardIfDirty(): Promise<boolean> {
 
 async function openFileFromPath(path: string): Promise<void> {
   if (!(await confirmDiscardIfDirty())) return;
+  cancelAutoSave();
   rememberCurrentSpot();
   try {
     const content = await invoke<string>("read_file_content", { path });
@@ -363,10 +365,23 @@ export default function App() {
     });
   }, []);
 
+  // 自动保存:注册保存实现;失焦即存(Typora 行为);切走标签前取消挂起的定时器
+  useEffect(() => {
+    registerAutoSaver(saveImpl);
+    const onBlur = () => saveNowIfEnabled();
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      cancelAutoSave();
+    };
+  }, []);
+
   // --- 工作区 / 标签 ---
 
   const flushCurrentFile = async (): Promise<boolean> => {
     rememberCurrentSpot();
+    // 离开当前文件:取消挂起的自动保存,避免切走后误触发
+    cancelAutoSave();
     const { isDirty, currentFilePath } = useEditorStore.getState();
     if (isDirty && !currentFilePath) return saveImpl();
     if (isDirty && currentFilePath) {

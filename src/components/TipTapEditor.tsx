@@ -9,6 +9,7 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import { useEditorStore } from "../store/editorStore";
 import { markdownToTiptap, tiptapToMarkdown } from "../lib/markdownSerializer";
+import { scheduleAutoSave } from "../lib/autoSave";
 import { recallSpot } from "../lib/cursorMemory";
 import { t } from "../lib/i18n";
 import { invoke } from "@tauri-apps/api/core";
@@ -171,6 +172,8 @@ export function TipTapEditor() {
       contentTimer.current = window.setTimeout(() => {
         if (useWorkspaceStore.getState().activeTabPath === tabPath) {
           useEditorStore.getState().setContent(markdown);
+          // 自动保存:停止输入后 2 秒落盘(防抖,连续输入会不断重置)
+          scheduleAutoSave();
         }
       }, 500);
 

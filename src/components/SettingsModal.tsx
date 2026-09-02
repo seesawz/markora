@@ -24,7 +24,7 @@ interface SettingsModalProps {
 
 export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const config = useAiStore();
-  const { lang, setLang } = useEditorStore();
+  const { lang, setLang, autoSave, setAutoSave } = useEditorStore();
   const tr = useT();
   const baseUrlRef = useRef<HTMLInputElement>(null);
   const [provider, setProvider] = useState<AiProvider>(config.provider);
@@ -337,6 +337,28 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
                           }
                         >
                           {l === "zh" ? tr.zhLanguage : tr.enLanguage}
+                        </button>
+                      ))}
+                    </div>
+                  </SectionRow>
+                </Section>
+
+                <Section title={tr.settingsFile}>
+                  <SectionRow label={tr.autoSave} description={tr.autoSaveDesc}>
+                    <div className="inline-flex h-8 overflow-hidden rounded-md border border-border bg-background shadow-none">
+                      {[true, false].map((v) => (
+                        <button
+                          key={String(v)}
+                          type="button"
+                          onClick={() => setAutoSave(v)}
+                          className={
+                            "px-3 text-xs font-medium transition-colors focus:outline-none " +
+                            (autoSave === v
+                              ? "bg-accent text-foreground"
+                              : "text-muted-foreground hover:bg-accent hover:text-foreground")
+                          }
+                        >
+                          {v ? (lang === "zh" ? "开" : "On") : (lang === "zh" ? "关" : "Off")}
                         </button>
                       ))}
                     </div>

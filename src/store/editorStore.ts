@@ -3,6 +3,11 @@ import { create } from "zustand";
 export type Theme = "light" | "dark";
 export type Lang = "zh" | "en";
 
+// 自动保存开关,跨会话记住(localStorage,与侧栏状态同一套做法)
+function readStoredAutoSave(): boolean {
+  try { return localStorage.getItem("markora:autosave") !== "0"; } catch { return true; }
+}
+
 interface EditorState {
   // File state
   currentFilePath: string | null;
@@ -14,6 +19,7 @@ interface EditorState {
   theme: Theme;
   lang: Lang;
   focusMode: boolean;
+  autoSave: boolean;
 
   // Editor info
   cursorLine: number;
@@ -29,6 +35,7 @@ interface EditorState {
   setTheme: (theme: Theme) => void;
   setLang: (lang: Lang) => void;
   toggleFocusMode: () => void;
+  setAutoSave: (autoSave: boolean) => void;
   setCursor: (line: number, column: number) => void;
   updateStats: () => void;
 }
@@ -42,6 +49,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   theme: "light",
   lang: "zh",
   focusMode: false,
+  autoSave: readStoredAutoSave(),
 
   cursorLine: 1,
   cursorColumn: 1,
@@ -68,6 +76,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setLang: (lang) => set({ lang }),
 
   toggleFocusMode: () => set((s) => ({ focusMode: !s.focusMode })),
+
+  setAutoSave: (autoSave) => {
+    try { localStorage.setItem("markora:autosave", autoSave ? "1" : "0"); } catch {}
+    set({ autoSave });
+  },
 
   setCursor: (line, column) =>
     set((s) => (s.cursorLine === line && s.cursorColumn === column ? s : { cursorLine: line, cursorColumn: column })),
