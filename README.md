@@ -1,3 +1,5 @@
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 # Markora
 
 一款专注写作的本地优先 Markdown 桌面编辑器。Markora 2 使用 Tauri 2、React 和 TipTap 构建，提供接近 Typora 的所见即所得输入体验，同时保留 Markdown 文件的可读性与可移植性。
